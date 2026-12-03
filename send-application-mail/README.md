@@ -1,0 +1,62 @@
+# Send application mail
+
+Send a receipt over authenticated SMTP or the Hosting HTTPS API using curl. The two examples use
+different credentials. Choose the transport your application needs.
+
+Before sending, activate a [sending package](https://hosting.haak.co/docs/send-application-mail),
+register its sender domain and check DNS. Replace the example addresses in the message file you
+use with a registered From address and a test inbox you control. The files ship with placeholder
+addresses. Avoid real customer content in a test.
+
+## Send over SMTP
+
+Issue an SMTP credential under **Email → Sending and access → SMTP credentials**. Copy its host
+and login from the one-time credential reveal. Run these commands from this directory with the
+same envelope addresses you put in `message.eml`. Curl prompts for the SMTP password.
+
+```bash
+HOSTING_SMTP_HOST='mail4.hosting.haak.co'
+HOSTING_SMTP_USERNAME='your-smtp-login'
+HOSTING_MAIL_FROM='receipts@sender.example.test'
+HOSTING_MAIL_TO='recipient@example.test'
+
+curl --show-error --ssl-reqd \
+  --url "smtps://${HOSTING_SMTP_HOST}:465" \
+  --user "$HOSTING_SMTP_USERNAME" \
+  --mail-from "$HOSTING_MAIL_FROM" \
+  --mail-rcpt "$HOSTING_MAIL_TO" \
+  --crlf --upload-file message.eml
+```
+
+If the credential reveal lists port 587 and your application uses STARTTLS, change the URL to
+`smtp://${HOSTING_SMTP_HOST}:587` and keep `--ssl-reqd`. A successful submission means the relay
+accepted the message. If the relay returns `451 4.7.1` for the rolling-hour limit, keep the message
+in your application's queue and retry when there is capacity.
+
+## Send over HTTPS
+
+Create a [send-only credential](https://hosting.haak.co/docs/email#set-up-a-hosting-sender)
+for the registered sender and set `HOSTING_EMAIL_TOKEN` from your application's secret store.
+Edit the addresses in `message.json`. Choose an idempotency key that identifies this specific
+message. The token is passed through standard input rather than in curl's arguments.
+
+```bash
+HOSTING_API_URL='https://hosting.haak.co/api/v1'
+HOSTING_MESSAGE_KEY='example-order-1001-receipt'
+: "${HOSTING_EMAIL_TOKEN:?Set the send-only token first}"
+
+printf 'Authorization: Bearer %s\nIdempotency-Key: %s\nContent-Type: application/json\n' \
+  "$HOSTING_EMAIL_TOKEN" "$HOSTING_MESSAGE_KEY" |
+  curl --fail-with-body --silent --show-error \
+    --header @- --data-binary @message.json "${HOSTING_API_URL}/email/submissions"
+```
+
+Save the returned message ID and recipient IDs. A `202` means Hosting accepted the submission.
+If a request times out, retry with the same file and key to recover the same receipt. A change
+to the message needs a new key.
+
+## Check delivery
+
+In the Hosting panel open **Email → Sending and access → Sending activity**, then find the
+submission by day. For an HTTPS submission, you can also look it up using the returned message ID.
+If your sending package has a Custd report, open it from the receipt to see its recipient outcomes.

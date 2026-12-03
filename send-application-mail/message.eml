@@ -1,0 +1,6 @@
+From: receipts@sender.example.test
+To: recipient@example.test
+Subject: Your example receipt
+Content-Type: text/plain; charset=UTF-8
+
+Thanks for your order. This is an example application email.

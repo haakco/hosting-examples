@@ -1,17 +1,19 @@
 # Hosting examples
 
-Worked examples for [HaakCo Hosting](https://github.com/haakco). Each directory is one example with a
-README, a `hosting.yaml` and any `Dockerfile`, plus the full `hostingctl` commands from setup to removal.
+Worked examples for [HaakCo Hosting](https://github.com/haakco). Deployment examples include a
+`hosting.yaml` and commands from setup to removal. Integration examples show how an application
+uses a Hosting service.
 
 | Example | Shows | Deployable |
 | --- | --- | --- |
 | [`single-image-web`](single-image-web/) | The smallest web application: one image, one port, a readiness path | Yes, schema `1.24` |
 | [`postgres-custom-image`](postgres-custom-image/) | Your own PostgreSQL image, run as one of your applications, with one extra extension | Yes, schema `1.25` |
 | [`api-and-own-database`](api-and-own-database/) | An API and its own PostgreSQL: a reference, a private port, two disks and a nightly task | Yes, schema `1.25` |
+| [`send-application-mail`](send-application-mail/) | Send the same receipt over authenticated SMTP or the HTTPS API | Integration example |
 
-## The `hostingctl` sequence
+## The `hostingctl` deployment sequence
 
-Every example follows the same steps; its README has the exact commands. Your Hosting company needs
+Deployment examples follow the same steps; its README has the exact commands. Your Hosting company needs
 some of its package storage assigned to object storage before you import an image. Hosting uses that
 allocation for imported images and rollback copies. If your company already has object storage, reuse
 its allocation. Otherwise, use `hostingctl storage add --help` and select `--mode package` to assign
