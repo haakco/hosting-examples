@@ -60,3 +60,29 @@ to the message needs a new key.
 In the Hosting panel open **Email → Sending and access → Sending activity**, then find the
 submission by day. For an HTTPS submission, you can also look it up using the returned message ID.
 If your sending package has a Custd report, open it from the receipt to see its recipient outcomes.
+
+To read the same report from an API client, use a Hosting account token for a member with email
+view permission. Keep the token in `HOSTING_REPORT_TOKEN`. The send-only token from the HTTPS
+example is scoped to submission. Replace the company and message placeholders with your company
+slug and the ID returned by submission.
+
+```bash
+HOSTING_API_URL='https://hosting.haak.co/api/v1'
+HOSTING_COMPANY='your-company'
+HOSTING_MESSAGE_ID='00000000-0000-7000-8000-000000000000'
+: "${HOSTING_REPORT_TOKEN:?Set the company report token first}"
+
+printf 'Authorization: Bearer %s\n' "$HOSTING_REPORT_TOKEN" |
+  curl --fail-with-body --silent --show-error --header @- \
+    "${HOSTING_API_URL}/c/${HOSTING_COMPANY}/email/delivery-report?rangeDays=7"
+
+printf 'Authorization: Bearer %s\n' "$HOSTING_REPORT_TOKEN" |
+  curl --fail-with-body --silent --show-error --header @- \
+    "${HOSTING_API_URL}/c/${HOSTING_COMPANY}/email/delivery-report/messages/${HOSTING_MESSAGE_ID}"
+```
+
+The first response counts recorded outcomes by day. A recipient can be deferred and later accepted,
+so those counts can include more than one outcome per recipient. The second response gives the
+latest reported outcome for each returned recipient ID. Check `available`, `complete` on the message
+report, and the `trust` information before drawing conclusions. A receiving server's acceptance
+records an SMTP handoff. Inbox placement is outside this report.
