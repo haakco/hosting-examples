@@ -1,0 +1,16 @@
+{
+  "source": {
+    "markup": "<mjml><mj-body><mj-section><mj-column><mj-text>Thanks, {{name}}. We received order {{reference}}.</mj-text></mj-column></mj-section></mj-body></mjml>",
+    "subject": "Receipt for {{reference}}",
+    "previewText": "Thanks, {{name}}",
+    "text": "Thanks, {{name}}. We received order {{reference}}.",
+    "variables": {
+      "name": "text",
+      "reference": "text"
+    }
+  },
+  "values": {
+    "name": "Sam",
+    "reference": "EXAMPLE-42"
+  }
+}
