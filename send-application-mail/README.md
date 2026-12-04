@@ -127,6 +127,29 @@ hostingctl email delivery-report --company "$HOSTING_COMPANY" --days 14 --tag Ex
 
 Replace `YYYY-MM-DD` with the UTC date of the send.
 
+### Match a route-filtered CSV to the report
+
+Use a Hosting CLI and workspace release that supports delivery routes. In **Delivery report**,
+select the same **Message tag**, **Delivery route**, and date range before choosing **Prepare CSV**.
+For a receipt sent on a dedicated pair, use the same filters in both CLI commands:
+
+```bash
+hostingctl email delivery-report --company "$HOSTING_COMPANY" --days 14 --tag Example_Receipt --route dedicated
+hostingctl email delivery-report-export create --company "$HOSTING_COMPANY" \
+  --days 14 --tag Example_Receipt --route dedicated --confirm
+```
+
+Copy the returned export UUID into `HOSTING_EXPORT_ID`. Once the status is complete, download to
+a new file:
+
+```bash
+hostingctl email delivery-report-export status "$HOSTING_EXPORT_ID" --company "$HOSTING_COMPANY"
+hostingctl email delivery-report-export download "$HOSTING_EXPORT_ID" --company "$HOSTING_COMPANY" --out receipt-delivery.csv
+```
+
+Compare the CSV and report for the same UTC window. If the report is still ingesting outcomes, wait
+for it to catch up before comparing. Clear the route filter to include older outcomes without a recorded route.
+
 To read the same report from an API client, use a Hosting account token for a member with email
 view permission. Keep the token in `HOSTING_REPORT_TOKEN`. The send-only token from the HTTPS
 example is scoped to submission. Replace the company and message placeholders with your company
