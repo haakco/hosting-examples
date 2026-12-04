@@ -140,3 +140,17 @@ so those counts can include more than one outcome per recipient. The second resp
 latest reported outcome for each returned recipient ID. Check `available`, `complete` on the message
 report, and the `trust` information before drawing conclusions. A receiving server's acceptance
 records an SMTP handoff. Inbox placement is outside this report.
+
+## Verify a signed delivery webhook
+
+Register a destination in the [Hosting delivery webhook guide](https://hosting.haak.co/docs/send-application-mail#receive-signed-delivery-events)
+and store the issued secret as `HOSTING_WEBHOOK_SIGNING_SECRET` in your application. Use
+[the Python verifier](./verify-delivery-webhook.py) with the three headers and the raw body:
+
+```bash
+python3 verify-delivery-webhook.py "$WEBHOOK_ID" "$WEBHOOK_TIMESTAMP" "$WEBHOOK_SIGNATURE" < body.json
+```
+
+Exit status zero means the signature matches and the timestamp is fresh. Do not reformat the body
+before verification. Record the event ID before returning HTTP `2xx` and ignore IDs you have
+already processed. A retry or replay arrives with the same ID and a new signature.
