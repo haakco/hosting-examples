@@ -115,6 +115,18 @@ In the Hosting panel open **Email → Sending and access → Sending activity**,
 submission by day. For an HTTPS submission, you can also look it up using the returned message ID.
 If your sending package has a Custd report, open it from the receipt to see its recipient outcomes.
 
+To group receipts, add `X-Hosting-Email-Tag: Example_Receipt` above the blank line in
+`message.eml`, or add `"tag": "Example_Receipt"` to `message.json` before the first send.
+Tags use 1–64 letters, digits, underscores or hyphens and are case-sensitive. Then use the same
+tag in sending activity and the delivery report, including when preparing a CSV.
+
+```bash
+hostingctl email sending-activity list --company "$HOSTING_COMPANY" --date YYYY-MM-DD --tag Example_Receipt
+hostingctl email delivery-report --company "$HOSTING_COMPANY" --days 14 --tag Example_Receipt
+```
+
+Replace `YYYY-MM-DD` with the UTC date of the send.
+
 To read the same report from an API client, use a Hosting account token for a member with email
 view permission. Keep the token in `HOSTING_REPORT_TOKEN`. The send-only token from the HTTPS
 example is scoped to submission. Replace the company and message placeholders with your company
