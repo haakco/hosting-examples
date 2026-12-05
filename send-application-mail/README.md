@@ -88,6 +88,16 @@ PUBLISHED=$(jq --arg revision "$PREVIEW_REVISION" '. + {previewRevision: $revisi
   PUBLISHED_REVISION=$(printf '%s\n' "$PUBLISHED" | jq -er '.revision')
 ```
 
+To check the exact published revision with sample values before sending, use Hosting CLI 1.0.994
+or later. In a signed-in CLI session, run:
+
+```bash
+: "${PUBLISHED_REVISION:?Set the published revision first}"
+jq '{slots: .values}' receipt-template.json > receipt-preview-samples.json
+hostingctl email campaign-template preview-revision "$PUBLISHED_REVISION" \
+  --company "$HOSTING_COMPANY" --file receipt-preview-samples.json
+```
+
 Set the From address to a registered sender and use a test inbox you control. The test send uses
 the published revision and supplies plain-text values for its two variables.
 
