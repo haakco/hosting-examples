@@ -99,7 +99,8 @@ HOSTING_MESSAGE_KEY='template-test-example-42'
 : "${PUBLISHED_REVISION:?Publish the preview first}"
 
 jq -n --arg from "$HOSTING_MAIL_FROM" --arg to "$HOSTING_MAIL_TO" --arg revision "$PUBLISHED_REVISION" \
-  '{from: $from, recipients: [$to], template: {revision: $revision, slots: {name: "Sam", reference: "EXAMPLE-42"}}}' |
+  '{from: $from, recipients: [$to], tag: "Example_Receipt",
+    template: {revision: $revision, slots: {name: "Sam", reference: "EXAMPLE-42"}}}' |
   curl --fail-with-body --silent --show-error \
     --header @<(printf 'Authorization: Bearer %s\nIdempotency-Key: %s\nContent-Type: application/json\n' \
       "$HOSTING_EMAIL_TOKEN" "$HOSTING_MESSAGE_KEY") \
@@ -115,8 +116,9 @@ In the Hosting panel open **Email → Sending and access → Sending activity**,
 submission by day. For an HTTPS submission, you can also look it up using the returned message ID.
 If your sending package has a Custd report, open it from the receipt to see its recipient outcomes.
 
-To group receipts, add `X-Hosting-Email-Tag: Example_Receipt` above the blank line in
-`message.eml`, or add `"tag": "Example_Receipt"` to `message.json` before the first send.
+The template submission uses the tag `Example_Receipt`. To apply the same tag to the SMTP
+example, add `X-Hosting-Email-Tag: Example_Receipt` above the blank line in `message.eml`.
+For the inline HTTPS example, add `"tag": "Example_Receipt"` to `message.json` before the first send.
 Tags use 1–64 letters, digits, underscores or hyphens and are case-sensitive. Then use the same
 tag in sending activity and the delivery report, including when preparing a CSV.
 
@@ -129,7 +131,8 @@ Replace `YYYY-MM-DD` with the UTC date of the send.
 
 ### Match a route-filtered CSV to the report
 
-Use a Hosting CLI and workspace release that supports delivery routes. In **Delivery report**,
+These commands were checked with Hosting CLI 1.0.993. Check your version with
+`hostingctl --version` and update with `hostingctl update` if the export command is missing. In **Delivery report**,
 select the same **Message tag**, **Delivery route**, and date range before choosing **Prepare CSV**.
 For a receipt sent on a dedicated pair, use the same filters in both CLI commands:
 
