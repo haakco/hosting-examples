@@ -1,0 +1,14 @@
+{
+  "source": {
+    "markup": "<mjml><mj-body><mj-section><mj-column><mj-text>Hello, here is the news for {{month}}.</mj-text></mj-column></mj-section></mj-body></mjml>",
+    "subject": "Our news for {{month}}",
+    "previewText": "What is new in {{month}}",
+    "text": "Hello, here is the news for {{month}}.",
+    "variables": {
+      "month": "text"
+    }
+  },
+  "values": {
+    "month": "January"
+  }
+}

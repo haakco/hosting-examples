@@ -10,6 +10,7 @@ uses a Hosting service.
 | [`postgres-custom-image`](postgres-custom-image/) | Your own PostgreSQL image, run as one of your applications, with one extra extension | Yes, schema `1.25` |
 | [`api-and-own-database`](api-and-own-database/) | An API and its own PostgreSQL: a reference, a private port, two disks and a nightly task | Yes, schema `1.25` |
 | [`send-application-mail`](send-application-mail/) | Send over SMTP or HTTPS, publish a receipt template, and read delivery reports | Integration example |
+| [`send-newsletter`](send-newsletter/) | Collect confirmed subscribers and send them a newsletter | Integration example |
 
 ## The `hostingctl` deployment sequence
 
