@@ -1,0 +1,7 @@
+{
+  "addresses": [
+    "sam@example.com",
+    "not-an-email",
+    "person@example.test"
+  ]
+}

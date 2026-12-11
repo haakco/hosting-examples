@@ -1,0 +1,8 @@
+{
+  "trackingEnabled": true,
+  "openTrackingEnabled": true,
+  "clickTrackingEnabled": true,
+  "brandedBaseUrl": "https://trk.example.test",
+  "archiveEnabled": true,
+  "archiveRetentionDays": 30
+}

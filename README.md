@@ -11,6 +11,8 @@ uses a Hosting service.
 | [`api-and-own-database`](api-and-own-database/) | An API and its own PostgreSQL: a reference, a private port, two disks and a nightly task | Yes, schema `1.25` |
 | [`send-application-mail`](send-application-mail/) | Send over SMTP or HTTPS, publish a receipt template, and read delivery reports | Integration example |
 | [`send-newsletter`](send-newsletter/) | Collect confirmed subscribers and send them a newsletter | Integration example |
+| [`email-journeys`](email-journeys/) | Run a two-version (A/B) email journey with wait, condition, goal, and idempotent contact events | Integration example |
+| [`email-automation-and-crm`](email-automation-and-crm/) | Check addresses, verify an inbound reply domain, configure tracking/archiving, score leads, and sync a CRM connector | Integration example |
 
 ## The `hostingctl` deployment sequence
 

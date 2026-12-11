@@ -1,0 +1,10 @@
+{
+  "name": "CRM webhook",
+  "endpointUrl": "https://crm.example.test/webhook",
+  "authHeaderName": "Authorization",
+  "fieldMapping": {
+    "contact_email": "email",
+    "lead_score": "score"
+  },
+  "enabled": true
+}

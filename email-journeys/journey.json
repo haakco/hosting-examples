@@ -1,0 +1,52 @@
+{
+  "name": "Onboarding welcome",
+  "definition": {
+    "entry": {
+      "kind": "signup"
+    },
+    "goal": "upgraded",
+    "steps": [
+      {
+        "id": "welcome",
+        "kind": "send",
+        "email": {
+          "revision": "0000000000000000000000000000000000000000000000000000000000000001",
+          "slots": {
+            "name": "Sam"
+          }
+        },
+        "emailB": {
+          "revision": "0000000000000000000000000000000000000000000000000000000000000002",
+          "slots": {
+            "name": "Sam"
+          }
+        }
+      },
+      {
+        "id": "wait_one_day",
+        "kind": "wait",
+        "waitHours": 24
+      },
+      {
+        "id": "check_activated",
+        "kind": "condition",
+        "event": "activated",
+        "otherwise": "follow_up"
+      },
+      {
+        "id": "done",
+        "kind": "exit"
+      },
+      {
+        "id": "follow_up",
+        "kind": "send",
+        "email": {
+          "revision": "0000000000000000000000000000000000000000000000000000000000000002",
+          "slots": {
+            "name": "Sam"
+          }
+        }
+      }
+    ]
+  }
+}

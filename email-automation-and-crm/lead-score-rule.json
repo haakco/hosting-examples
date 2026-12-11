@@ -1,0 +1,8 @@
+{
+  "name": "Pricing page viewed",
+  "enabled": true,
+  "triggerKind": "event",
+  "eventName": "pricing_viewed",
+  "points": 15,
+  "maxPerContact": 3
+}
