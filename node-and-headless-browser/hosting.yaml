@@ -1,0 +1,17 @@
+# A Node application Hosting builds from source, driving a headless browser that runs as a private
+# container image. The reference gives the address and is also the network grant.
+version: "1.28"
+applications:
+  site:
+    runtime: node
+    source: {root: .}
+    build:
+      install: [npm, ci]
+      command: [npm, run, build]
+    run: {command: [node, server.js], port: 3000, healthPath: /up}
+    env:
+      BROWSER_URL: {service: browser, field: url}   # host:9222, reachable only by applications that name it
+  browser:
+    runtime: client_image
+    image: {registryHost: docker.io, repository: chromedp/headless-shell, reference: latest}
+    run: {port: 9222, protocol: tcp}                # not HTTP, so private: no public route
