@@ -24,7 +24,7 @@ What Hosting infers, so the document does not say it:
 | `run: {port: 3000, healthPath: /up}` | `site` is public, and a deploy waits until it can reach the browser |
 
 **Connect by address, not by name.** Chrome's DevTools endpoint answers only when the request's `Host`
-header is an IP address or `localhost`. `site/server.js` resolves the host first and connects to the address.
+header is an IP address or `localhost`; by name it answers 500. `site/server.js` resolves the host first and connects to the address.
 A client library such as Puppeteer or Playwright needs the same: resolve, then pass
 `http://<address>:9222` as the browser URL.
 
@@ -78,7 +78,7 @@ hostingctl application source-upload <env> <site> --file site.zip --confirm
 hostingctl application build <env> <site> --source-upload <upload> --wait --confirm
 
 # 6. See it work
-hostingctl application show <env> <site>                   # the address is on the `domains` line
+hostingctl application show <env> <site> --json            # the generated address is in this answer
 curl -fsS https://<address>/ -o page.pdf
 ```
 
