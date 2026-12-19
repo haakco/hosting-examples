@@ -9,6 +9,7 @@ uses a Hosting service.
 | [`single-image-web`](single-image-web/) | The smallest web application: one image, one port, a readiness path | Yes, schema `1.24` |
 | [`postgres-custom-image`](postgres-custom-image/) | Your own PostgreSQL image, run as one of your applications, with one extra extension | Yes, schema `1.25` |
 | [`api-and-own-database`](api-and-own-database/) | An API and its own PostgreSQL: a reference, a private port, two disks and a nightly task | Yes, schema `1.25` |
+| [`node-and-headless-browser`](node-and-headless-browser/) | A Node application built from source driving a private headless browser image by reference | Yes, schema `1.28` |
 | [`send-application-mail`](send-application-mail/) | Send over SMTP or HTTPS, publish a receipt template, and read delivery reports | Integration example |
 | [`send-newsletter`](send-newsletter/) | Collect confirmed subscribers and send them a newsletter | Integration example |
 | [`email-journeys`](email-journeys/) | Run a two-version (A/B) email journey with wait, condition, goal, and idempotent contact events | Integration example |
