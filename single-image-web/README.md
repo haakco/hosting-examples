@@ -79,6 +79,25 @@ hostingctl logs environment <env> --application <app>
 hostingctl environment references <env>
 ```
 
+### Automate from GitHub Actions
+
+Generate a workflow directly into your repository (no API calls), or copy one from
+[`../ci-workflows/`](../ci-workflows/):
+
+```bash
+hostingctl ci init \
+  --provider github-actions \
+  --registry ghcr \
+  --company <your-company> \
+  --environment <env> \
+  --application <app> \
+  --image ghcr.io/<you>/hosting-examples/single-image-web
+```
+
+Create a deploy credential (`hostingctl company deploy-credentials create "GitHub Actions" --company <your-company> --confirm`)
+and store `HOSTINGCTL_DEPLOY_CLIENT_ID` and `HOSTINGCTL_DEPLOY_CLIENT_SECRET` as repository secrets. Each push
+builds `linux/amd64`, pushes, and runs `hostingctl application prepare-image <env> <app> --wait --confirm`.
+
 ### Make one change
 
 Push a new tag, change `reference: "1"` to `reference: "2"` in `hosting.yaml`, and repeat steps 4 and 5.

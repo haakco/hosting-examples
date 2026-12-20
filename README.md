@@ -14,6 +14,7 @@ uses a Hosting service.
 | [`send-newsletter`](send-newsletter/) | Collect confirmed subscribers and send them a newsletter | Integration example |
 | [`email-journeys`](email-journeys/) | Run a two-version (A/B) email journey with wait, condition, goal, and idempotent contact events | Integration example |
 | [`email-automation-and-crm`](email-automation-and-crm/) | Check addresses, verify an inbound reply domain, configure tracking/archiving, score leads, and sync a CRM connector | Integration example |
+| [`ci-workflows`](ci-workflows/) | Copyable GitHub Actions workflows to build (`linux/amd64`), push, and deploy images to Hosting | CI templates |
 
 ## The `hostingctl` deployment sequence
 
@@ -28,7 +29,8 @@ capacity from your existing package.
 3. For a private image, add a registry connection (`hostingctl registry-connections add …`) and `check` it.
 4. Review and apply: `hostingctl environment configuration preview <env> --file hosting.yaml`, then
    `apply` with `--dry-run` before `--confirm`.
-5. Import and deploy each image: `hostingctl application prepare-image --confirm`, then `application deploy --confirm`.
+5. Import and deploy each image: `hostingctl application prepare-image <env> <app> --wait --confirm`
+   (or run `prepare-image --confirm` followed by `application deploy --confirm`).
 6. Status and logs: `hostingctl environment show <env>`, `hostingctl logs live <env> --application <app>`.
 7. What the environment may reference: `hostingctl environment references <env>`.
 8. Make one change, preview and apply it again.
