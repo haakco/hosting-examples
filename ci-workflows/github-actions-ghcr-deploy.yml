@@ -1,0 +1,47 @@
+name: Build and deploy to Hosting
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Sign in to ghcr.io
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push image (linux/amd64)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64
+          # For teams on Apple silicon who want the same tag locally:
+          # platforms: linux/amd64,linux/arm64
+          tags: |
+            ghcr.io/<your-org>/<your-app>:latest
+            ghcr.io/<your-org>/<your-app>:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Deploy on Hosting
+        env:
+          HOSTINGCTL_COMPANY: "<your-company>"
+          HOSTINGCTL_DEPLOY_CLIENT_ID: ${{ secrets.HOSTINGCTL_DEPLOY_CLIENT_ID }}
+          HOSTINGCTL_DEPLOY_CLIENT_SECRET: ${{ secrets.HOSTINGCTL_DEPLOY_CLIENT_SECRET }}
+        run: |
+          npx -y @haakco/hostingctl application prepare-image <environment-uuid> <application-uuid> --company "$HOSTINGCTL_COMPANY" --wait --confirm
