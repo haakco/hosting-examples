@@ -10,11 +10,19 @@ uses a Hosting service.
 | [`postgres-custom-image`](postgres-custom-image/) | Your own PostgreSQL image, run as one of your applications, with one extra extension | Yes, schema `1.25` |
 | [`api-and-own-database`](api-and-own-database/) | An API and its own PostgreSQL: a reference, a private port, two disks and a nightly task | Yes, schema `1.25` |
 | [`node-and-headless-browser`](node-and-headless-browser/) | A Node application built from source driving a private headless browser image by reference | Yes, schema `1.28` |
+| [`one-app-many-processes`](one-app-many-processes/) | A whole product in one application: pages, API, live updates, queue worker, nightly job and migrations, deployed on every push | Yes, schema `1.35` |
+| [`laravel-one-app`](laravel-one-app/) | The same for Laravel: Horizon, the scheduler and Reverb beside the site, deployed on every push | Yes, schema `1.35` |
 | [`send-application-mail`](send-application-mail/) | Send over SMTP or HTTPS, publish a receipt template, and read delivery reports | Integration example |
 | [`send-newsletter`](send-newsletter/) | Collect confirmed subscribers and send them a newsletter | Integration example |
 | [`email-journeys`](email-journeys/) | Run a two-version (A/B) email journey with wait, condition, goal, and idempotent contact events | Integration example |
 | [`email-automation-and-crm`](email-automation-and-crm/) | Check addresses, verify an inbound reply domain, configure tracking/archiving, score leads, and sync a CRM connector | Integration example |
 | [`ci-workflows`](ci-workflows/) | Copyable GitHub Actions workflows to build (`linux/amd64`), push, and deploy images to Hosting | CI templates |
+
+## Deploy on every push
+
+Copy the `hosting-deploy.yml` workflow from [`one-app-many-processes`](one-app-many-processes/) or
+[`laravel-one-app`](laravel-one-app/). It applies `hosting.yaml`, builds your code, runs the migrations and deploys, with
+one command: `hostingctl environment setup`. If you build your own image instead, use [`ci-workflows`](ci-workflows/).
 
 ## The `hostingctl` deployment sequence
 

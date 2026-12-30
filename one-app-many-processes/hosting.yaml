@@ -1,0 +1,39 @@
+# One product, one application, one address. The web process answers the pages, the API and the live updates.
+# The queue worker, the nightly job and the database migrations are processes of the same application, so they
+# share its build and its release.
+version: "1.35"
+
+applications:
+  web:
+    runtime: node
+    runtimeVersion: "26"
+    source: {root: api}
+    build:
+      install: [npm, ci]
+      command: [sh, hosting-build.sh]        # builds ../frontend into api/public
+    run: {command: [node, server.js], port: 3000, healthPath: /up}
+    env:
+      DATABASE_URL: {database: primary, field: url}
+    workers:                                 # run all the time, beside the web process
+      queue:
+        command: [node, worker.js]
+        env:                                 # a process gets only the settings it names
+          DATABASE_URL: {database: primary, field: url}
+    cron:                                    # run on a schedule
+      cleanup:
+        schedule: "0 2 * * *"
+        timezone: Africa/Johannesburg
+        command: [node, cleanup.js]
+        timeoutSeconds: 300
+        env:
+          DATABASE_URL: {database: primary, field: url}
+    release:                                 # runs once per deploy, before the new release takes over
+      command: [node, migrate.js]
+      timeoutSeconds: 300
+      env:
+        DATABASE_URL: {database: primary, field: url}
+
+databases:
+  primary:
+    engine: postgres
+    bindings: [web]
