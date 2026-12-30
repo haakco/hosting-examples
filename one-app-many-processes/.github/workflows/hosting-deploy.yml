@@ -1,0 +1,32 @@
+# Every push to `main` applies hosting.yaml, sends the code, builds it, runs the migrations and deploys. Hosting keeps
+# the running release until the new one is ready, and a failed step makes this job fail with the reason.
+name: Deploy to Hosting
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hosting-deploy        # one deploy at a time
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - name: Deploy
+        env:
+          HOSTINGCTL_COMPANY: ${{ vars.HOSTING_COMPANY }}
+          HOSTING_ENVIRONMENT: ${{ vars.HOSTING_ENVIRONMENT }}
+          HOSTINGCTL_DEPLOY_CLIENT_ID: ${{ secrets.HOSTINGCTL_DEPLOY_CLIENT_ID }}
+          HOSTINGCTL_DEPLOY_CLIENT_SECRET: ${{ secrets.HOSTINGCTL_DEPLOY_CLIENT_SECRET }}
+        run: >-
+          npx --yes @haakco/hostingctl environment setup
+          --environment "$HOSTING_ENVIRONMENT" --file hosting.yaml --source-dir .
+          --timeout 2400 --confirm

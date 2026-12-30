@@ -66,3 +66,41 @@ jobs:
           for _ in $(seq 60); do curl -fsS localhost:3000/up && break; sleep 1; done
           curl -fsS localhost:3000/ -o page.pdf
           head -c 5 page.pdf | grep -q '%PDF-'
+
+  one-app-many-processes:
+    runs-on: ubuntu-24.04
+    env:
+      IMAGE: node:26-alpine
+      RUN: >-
+        docker run --network example -v ./one-app-many-processes:/src -w /src/api
+        -e DATABASE_URL=postgres://postgres:ci@db:5432/postgres
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build, migrate twice and start both processes
+        run: |
+          docker network create example
+          docker run -d --name db --network example -e POSTGRES_PASSWORD=ci postgres:18-alpine
+          for _ in $(seq 60); do docker exec db pg_isready -h 127.0.0.1 -U postgres && break; sleep 1; done
+          $RUN --rm $IMAGE sh -c "npm ci && sh hosting-build.sh"
+          $RUN --rm $IMAGE node migrate.js
+          $RUN --rm $IMAGE node migrate.js
+          $RUN -d --name worker $IMAGE node worker.js
+          $RUN -d --name web -p 3000:3000 $IMAGE node server.js
+          for _ in $(seq 30); do curl -fsS localhost:3000/up && break; sleep 1; done
+      - name: A message goes through the API and the queue and comes back live
+        run: |
+          docker run --rm --network host -v ./scripts:/scripts:ro $IMAGE node /scripts/check-one-app.mjs http://localhost:3000
+          $RUN --rm $IMAGE node cleanup.js
+      - name: Logs
+        if: failure()
+        run: docker logs web; docker logs worker
+
+  laravel-one-app:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - name: The front door configuration is valid
+        run: |
+          docker run --rm -v ./laravel-one-app:/app -w /app dunglas/frankenphp:php8.5 \
+            frankenphp validate --config Caddyfile
+          sh -n laravel-one-app/hosting-build.sh

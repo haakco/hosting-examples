@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>One application, many processes</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <h1>One application, many processes</h1>
+      <p>Your message goes to the API, a queue worker changes it, and the answer comes back live.</p>
+      <form>
+        <label for="text">Message</label>
+        <input id="text" name="text" maxlength="200" required autocomplete="off" />
+        <button>Send</button>
+      </form>
+      <p role="status" id="status">Connecting…</p>
+      <ul id="messages"></ul>
+    </main>
+    <script type="module" src="./main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "name": "one-app-many-processes-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

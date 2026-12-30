@@ -1,0 +1,136 @@
+# A whole Laravel product in one application on one address: pages, API, Horizon, the scheduler, Reverb and the
+# migrations. All of them run from one build and one release.
+#
+# A process gets only the settings it names, and Laravel reads all its settings each time it starts. So every
+# process below has the same list: change one, change them all.
+version: "1.35"
+
+applications:
+  web:
+    runtime: laravel
+    runtimeVersion: "8.5"
+    source: {root: .}
+    build:
+      install: [composer, install, --no-dev, --no-interaction, --no-progress, --prefer-dist, --no-scripts]
+      command: [sh, hosting-build.sh]                  # the pages, with Vite
+      publicEnv:
+        VITE_REVERB_APP_KEY: my-app-live               # public: the same value as REVERB_APP_KEY
+    run:
+      command: [frankenphp, run, --config, Caddyfile]  # answers the pages and the API, passes /app/* to Reverb
+      port: 3000
+      healthPath: /up
+    env:
+      APP_KEY: {secret: app_key}
+      APP_URL: {application: web, field: url}
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_URL: {database: primary, field: url}
+      REDIS_URL: {service: queue, field: url}
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
+      BROADCAST_CONNECTION: reverb
+      REVERB_APP_ID: my-app
+      REVERB_APP_KEY: my-app-live
+      REVERB_APP_SECRET: {secret: reverb_app_secret}
+      REVERB_HOST: 127.0.0.1
+      REVERB_PORT: "6001"
+      REVERB_SCHEME: http
+    workers:                                           # run all the time, beside the web process
+      horizon:
+        command: [php, artisan, horizon]
+        env:
+          APP_KEY: {secret: app_key}
+          APP_URL: {application: web, field: url}
+          LOG_CHANNEL: stderr
+          DB_CONNECTION: pgsql
+          DB_URL: {database: primary, field: url}
+          REDIS_URL: {service: queue, field: url}
+          CACHE_STORE: redis
+          SESSION_DRIVER: redis
+          QUEUE_CONNECTION: redis
+          BROADCAST_CONNECTION: reverb
+          REVERB_APP_ID: my-app
+          REVERB_APP_KEY: my-app-live
+          REVERB_APP_SECRET: {secret: reverb_app_secret}
+          REVERB_HOST: 127.0.0.1
+          REVERB_PORT: "6001"
+          REVERB_SCHEME: http
+      scheduler:
+        command: [php, artisan, "schedule:work"]
+        env:
+          APP_KEY: {secret: app_key}
+          APP_URL: {application: web, field: url}
+          LOG_CHANNEL: stderr
+          DB_CONNECTION: pgsql
+          DB_URL: {database: primary, field: url}
+          REDIS_URL: {service: queue, field: url}
+          CACHE_STORE: redis
+          SESSION_DRIVER: redis
+          QUEUE_CONNECTION: redis
+          BROADCAST_CONNECTION: reverb
+          REVERB_APP_ID: my-app
+          REVERB_APP_KEY: my-app-live
+          REVERB_APP_SECRET: {secret: reverb_app_secret}
+          REVERB_HOST: 127.0.0.1
+          REVERB_PORT: "6001"
+          REVERB_SCHEME: http
+      reverb:
+        command: [php, artisan, "reverb:start", --host=127.0.0.1, --port=6001]
+        env:
+          APP_KEY: {secret: app_key}
+          APP_URL: {application: web, field: url}
+          LOG_CHANNEL: stderr
+          DB_CONNECTION: pgsql
+          DB_URL: {database: primary, field: url}
+          REDIS_URL: {service: queue, field: url}
+          CACHE_STORE: redis
+          SESSION_DRIVER: redis
+          QUEUE_CONNECTION: redis
+          BROADCAST_CONNECTION: reverb
+          REVERB_APP_ID: my-app
+          REVERB_APP_KEY: my-app-live
+          REVERB_APP_SECRET: {secret: reverb_app_secret}
+          REVERB_HOST: 127.0.0.1
+          REVERB_PORT: "6001"
+          REVERB_SCHEME: http
+    release:                                           # runs once per deploy, before the new release takes over
+      command: [php, artisan, migrate, --force]
+      timeoutSeconds: 600
+      env:
+        APP_KEY: {secret: app_key}
+        APP_URL: {application: web, field: url}
+        LOG_CHANNEL: stderr
+        DB_CONNECTION: pgsql
+        DB_URL: {database: primary, field: url}
+        REDIS_URL: {service: queue, field: url}
+        CACHE_STORE: redis
+        SESSION_DRIVER: redis
+        QUEUE_CONNECTION: redis
+        BROADCAST_CONNECTION: reverb
+        REVERB_APP_ID: my-app
+        REVERB_APP_KEY: my-app-live
+        REVERB_APP_SECRET: {secret: reverb_app_secret}
+        REVERB_HOST: 127.0.0.1
+        REVERB_PORT: "6001"
+        REVERB_SCHEME: http
+
+databases:
+  primary:
+    engine: postgres
+    bindings: [web]
+
+services:
+  queue:
+    engine: redis-durable                              # keeps waiting jobs through a restart
+    bindings: [web]
+
+secrets:                                               # Hosting makes both, so nothing has to be filled in
+  app_key:
+    description: Laravel application encryption key
+    required: true
+    generate: {format: laravel-app-key}
+  reverb_app_secret:
+    description: Signs what the application sends to Reverb
+    required: true
+    generate: {format: hex, bytes: 32}
